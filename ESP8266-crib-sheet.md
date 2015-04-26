@@ -5,6 +5,9 @@
 1. esp8266 module
 2. 3.3V FTDI FT232RL USB to TTL Serial Converter - [example](http://www.ebay.co.uk/itm/221552218333)
 
+### Pinout
+
+![pinout](http://playground.boxtec.ch/lib/exe/fetch.php/wireless/esp8266-pinout_etch_copper_top.png)
 ### Wiring
 
   * Vcc = 3.3V (needs around 300-400mA peak)
