@@ -10,7 +10,7 @@ AT+CWJAP="SSID","password" - connect to wifi network
 ### Hardware
 
 1. esp8266 module
-2. 3.3V FTDI FT232RL USB to TTL Serial Converter [sample](http://www.ebay.co.uk/itm/221552218333)
+2. 3.3V FTDI FT232RL USB to TTL Serial Converter - [example](http://www.ebay.co.uk/itm/221552218333)
 
 ### Upgrading the firmware
 
