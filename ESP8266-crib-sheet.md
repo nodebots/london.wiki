@@ -1,16 +1,17 @@
-```
-AT+RST - resets the firmware
-AT+GMR - prints the firmware version
-AT+CWLAP - list available wifi networks
-AT+CWJAP="SSID","password" - connect to wifi network
-```
-
 ## Prequisites
 
 ### Hardware
 
 1. esp8266 module
 2. 3.3V FTDI FT232RL USB to TTL Serial Converter - [example](http://www.ebay.co.uk/itm/221552218333)
+
+### Wiring
+
+  * Vcc = 3.3V (needs around 300-400mA peak)
+  * Gnd = -ve ground
+  * CH_PD = Chip enable so always +ve
+  * UTXD = Tx data connect to Txd on FTDI/Serial interface
+  * URXD = Rx data connect to Rx of FTDI/Serial interface
 
 ### Upgrading the firmware
 
@@ -26,9 +27,37 @@ sudo python setup.py install
 git clone https://github.com/themadinventor/esptool
 cd esptool
 ```
-3. Make sure it works (n.b. change the path to the right device for your system)
+3. Download [AT Thinker firmware](http://www.electrodragon.com/w/ESP8266_Firmware#AT-thinker_Firmware)
+4. Connect GPI0 to ground to enable firmware update mode
+5. Flash ROM
 ```
-./esptool.py -p /dev/tty.SLAB_USBtoUART read_mac
+./esptool.py -p /dev/tty.usbserial-A50285BI write_flash 0x000000 v0.9.5.2\ AT\ Firmware.bin
 ```
 
-https://www.ukhas.net/wiki/esp8266_firmware_update
+## Joining a network
+
+```
+AT // say hello
+
+OK
+AT+CWMODE=1 // make chip be a wireless client (2 = access point, 3 = both)
+
+OK
+AT+CWLAP // list available networks
++CWLAP:(3,"SSID",-65,"00:00:00:00:00:00",1)
+
+OK
+AT+CWJAP="SSID","PWD" // join a wireless network (no spaces)
+
+OK
+AT+CIFSR // print ip address
++CIFSR:STAIP,"00.00.00.00"
++CIFSR:STAMAC,"00:00:00:00:00:00"
+
+OK
+```
+
+## Resources
+
+ * [Command list](http://wiki.iteadstudio.com/ESP8266_Serial_WIFI_Module)
+ * [Upgrading firmware](https://www.ukhas.net/wiki/esp8266_firmware_update)
