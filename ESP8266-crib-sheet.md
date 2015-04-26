@@ -12,7 +12,7 @@
 
   * Vcc = 3.3V (needs around 300-400mA peak)
   * Gnd = -ve ground
-  * CH_PD = Chip enable so always +ve
+  * CH_PD = 3.3v (solder a 1k resistor to Vcc)
   * UTXD = Tx data connect to Txd on FTDI/Serial interface
   * URXD = Rx data connect to Rx of FTDI/Serial interface
 
