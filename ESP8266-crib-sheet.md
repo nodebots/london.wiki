@@ -13,54 +13,59 @@
   * Vcc = 3.3V (needs around 300-400mA peak)
   * Gnd = -ve ground
   * CH_PD = 3.3v (solder a 1k resistor to Vcc)
-  * UTXD = Tx data connect to Txd on FTDI/Serial interface
-  * URXD = Rx data connect to Rx of FTDI/Serial interface
+  * TXD = Tx data connect to Rx on FTDI/Serial/Arduino
+  * RXD = Rx data connect to Tx of FTDI/Serial/Arduino
 
 ### Upgrading the firmware
 
-1. Install pyserial
+1. Use [esp-vagrant](https://github.com/matthew-james/esp-vagrant) to create a build environment
+2. Clone [ESP2866-transparent-bridge](https://github.com/beckdac/ESP8266-transparent-bridge)
+3. Update `/user/config_wifi.h` with your WiFi settings
+4. The default Makefile doesn't work - use [this one instead](https://gist.github.com/matthew-james/ce04dc0bf8a489ee3487) to compile the firmware
 ```
-wget https://pypi.python.org/packages/source/p/pyserial/pyserial-2.7.tar.gz#md5=794506184df83ef2290de0d18803dd11
-unzip pyserial-2.7.tar.gz
-cd pyserial-2.7
-sudo python setup.py install
+make
 ```
-2. Obtain esptool
+5. Connect GPI0 to ground to enable firmware update mode
+6. Flash ROM
 ```
-git clone https://github.com/themadinventor/esptool
-cd esptool
+make flash
 ```
-3. Download [AT Thinker firmware](http://www.electrodragon.com/w/ESP8266_Firmware#AT-thinker_Firmware)
-4. Connect GPI0 to ground to enable firmware update mode
-5. Flash ROM
+7. Reset and connect to Arduino
+```javascript
+var net = require('net');
+var five = require('johnny-five');
+var firmata = require('firmata');
+
+var options = {
+  host: '192.168.1.88',  // find your host somehow
+  port: 23  // default is telnet port
+};
+
+var client = net.connect(options, function() { //'connect' listener
+  console.log('connected to server!');
+
+  var socketClient = this;
+
+  //we can use the socketClient instead of a serial port as our transport
+  var io = new firmata.Board(socketClient);
+
+  io.once('ready', function(){
+    console.log('io ready');
+    io.isReady = true;
+
+    var board = new five.Board({io: io, repl: true});
+
+    board.on('ready', function(){
+      console.log('five ready');
+
+      //Full Johnny-Five support here:
+      var led = new five.Led(13);
+      led.blink();
+    });
+  });
+});
 ```
-./esptool.py -p /dev/tty.usbserial-A50285BI write_flash 0x000000 v0.9.5.2\ AT\ Firmware.bin
-```
 
-## Joining a network
+## Links
 
-```
-AT // say hello
-
-OK
-AT+CWMODE=1 // make chip be a wireless client (2 = access point, 3 = both)
-
-OK
-AT+CWLAP // list available networks
-+CWLAP:(3,"SSID",-65,"00:00:00:00:00:00",1)
-
-OK
-AT+CWJAP="SSID","PWD" // join a wireless network (no spaces)
-
-OK
-AT+CIFSR // print ip address
-+CIFSR:STAIP,"00.00.00.00"
-+CIFSR:STAMAC,"00:00:00:00:00:00"
-
-OK
-```
-
-## Resources
-
- * [Command list](http://wiki.iteadstudio.com/ESP8266_Serial_WIFI_Module)
- * [Upgrading firmware](https://www.ukhas.net/wiki/esp8266_firmware_update)
+ * [ESP8266 Transparent bridge to J5](https://gist.github.com/ajfisher/5fe60fe7d8c49b3223f0)
