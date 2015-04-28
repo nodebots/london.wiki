@@ -22,15 +22,21 @@
 2. Clone [ESP2866-transparent-bridge](https://github.com/beckdac/ESP8266-transparent-bridge)
 3. Update `/user/config_wifi.h` with your WiFi settings
 4. The default Makefile doesn't work - use [this one instead](https://gist.github.com/matthew-james/ce04dc0bf8a489ee3487) to compile the firmware
-```
-make
-```
+
+        make
+
 5. Connect GPI0 to ground to enable firmware update mode
 6. Flash ROM
-```
-make flash
-```
-7. Reset and connect to Arduino
+
+        make flash
+
+7. Flash Arduino with StandardFirmata set to 115200 baud (do a find/replace for 57600 in the sketch)
+8. Connect to Arduino:
+  * Vcc = 3.3V (needs around 300-400mA peak)
+  * Gnd = -ve ground
+  * TXD = Rx
+  * RXD = Tx
+9. Run Johnny-Five:
 ```javascript
 var net = require('net');
 var five = require('johnny-five');
